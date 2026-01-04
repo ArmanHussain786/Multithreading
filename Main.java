@@ -1,39 +1,30 @@
 public class Main {
-    public static void main(String[] args) {
+    public static void main(String[] args) throws InterruptedException {
 
-        Order order = new Order(10);
+        //Create three threads.
+        //Thread-2 should start only after Thread-1 finishes, and Thread-3 after Thread-2.
+        ThreeThreadOrder order = new ThreeThreadOrder();
 
-        Thread t1 = new Thread(order);
-        Thread t2 = new Thread(order);
+        Thread t1 = new Thread(order, "Thread-1");
+        Thread t2 = new Thread(order, "Thread-2");
+        Thread t3 = new Thread(order, "Thread-3");
 
         t1.start();
+        t1.join(); // it will wait till t1 finishes
+
         t2.start();
+        t2.join(); // it will wait till t2 finishes
+
+        t3.start();
+        t3.join(); // it will wait till t3 finishes
+
     }
 }
 
-class Order implements Runnable {
-
-    private int num;
-    private int current = 1;
-
-    public Order(int num) {
-        this.num = num;
-    }
+class ThreeThreadOrder implements Runnable {
 
     @Override
     public synchronized void run() {
-        while(current<=num){
-            System.out.println(Thread.currentThread().getName()+" "+ current);
-            current++;
-            notify();
-            try{
-                if(current<=num){
-                    wait();
-                }
-            }
-            catch (InterruptedException e){
-                System.out.println("Exception occured");
-            }
-        }
+        System.out.println(Thread.currentThread().getName() );
     }
 }
