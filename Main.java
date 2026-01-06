@@ -1,30 +1,50 @@
 public class Main {
     public static void main(String[] args) throws InterruptedException {
 
-        //Create three threads.
-        //Thread-2 should start only after Thread-1 finishes, and Thread-3 after Thread-2.
-        ThreeThreadOrder order = new ThreeThreadOrder();
+//      Increment a shared counter using multiple threads and fix the race condition.
+        Counter counter = new Counter();
 
-        Thread t1 = new Thread(order, "Thread-1");
-        Thread t2 = new Thread(order, "Thread-2");
-        Thread t3 = new Thread(order, "Thread-3");
+        Thread t1 = new Thread(counter, "Thread-1");
+        Thread t2 = new Thread(counter, "Thread-2");
+//        Thread t3 = new Thread(counter, "Thread-3");
+//        Thread t4 = new Thread(counter, "Thread-4");
 
         t1.start();
-        t1.join(); // it will wait till t1 finishes
+         // it will wait till t1 finishes
 
         t2.start();
-        t2.join(); // it will wait till t2 finishes
+         // it will wait till t2 finishes
 
-        t3.start();
-        t3.join(); // it will wait till t3 finishes
+//        t3.start();
+//         // it will wait till t3 finishes
+//        t4.start();
 
+
+        t1.join();
+        t2.join();
+//        t3.join();
+//        t4.join();
+
+        System.out.println(Thread.currentThread().getName()+ " " + counter.getCount());
     }
 }
 
-class ThreeThreadOrder implements Runnable {
+class Counter implements Runnable {
+    int count=0;
 
+    public synchronized void increment(){
+        count++;
+    }
     @Override
-    public synchronized void run() {
-        System.out.println(Thread.currentThread().getName() );
+    public void run(){
+        //now each thread is increment 100 times
+        for (int i=0;i<100;i++){
+            increment();
+        }
+        System.out.println(Thread.currentThread().getName() + " finished. Current count: " + getCount());
+    }
+
+    public int getCount() {
+        return count;
     }
 }
